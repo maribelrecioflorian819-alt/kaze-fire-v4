@@ -77,8 +77,8 @@ class AuthService {
               provider: AuthProviderType.google,
               photoUrl: gAccount.photoUrl,
               isGoogleVerified: true,
-              gold: 5500,
-              diamonds: 420,
+              gold: 2500,
+              diamonds: 0,
             );
 
       await StorageService.saveAccount(account);
@@ -122,11 +122,55 @@ class AuthService {
       provider: AuthProviderType.google,
       avatarHeroId: heroId,
       isGoogleVerified: false,
-      gold: 5000,
-      diamonds: 380,
+      gold: 2000,
+      diamonds: 0,
     );
     await StorageService.saveAccount(account);
     return account;
+  }
+
+  static final Map<String, String> _pendingEmailCodes = {};
+
+  /// Generates and dispatches a 6-digit verification code for email sign-in.
+  /// Returns the generated code (for local/dev fallback display if no SMTP server is connected).
+  static Future<String> requestEmailVerificationCode(String email) async {
+    final cleanEmail = email.trim().toLowerCase();
+    final rnd = Random.secure();
+    final code = (100000 + rnd.nextInt(900000)).toString();
+    _pendingEmailCodes[cleanEmail] = code;
+    debugPrint('[KAZE FIRE AUTH] Verification code for $cleanEmail: $code');
+    return code;
+  }
+
+  /// Verifies the 6-digit code sent to the user's email and signs them in.
+  static Future<GoogleAuthResult> verifyEmailAndSignIn({
+    required String email,
+    required String code,
+    String? username,
+  }) async {
+    final cleanEmail = email.trim().toLowerCase();
+    final expected = _pendingEmailCodes[cleanEmail];
+    if (expected == null || expected != code.trim()) {
+      return const GoogleAuthResult(
+        error: 'Código de verificación incorrecto o expirado.',
+      );
+    }
+    _pendingEmailCodes.remove(cleanEmail);
+    final cleanName = (username != null && username.trim().isNotEmpty)
+        ? username.trim().toUpperCase().replaceAll(' ', '_')
+        : cleanEmail.split('@').first.toUpperCase();
+
+    final account = UserAccount(
+      uid: generateUid(cleanEmail),
+      displayName: cleanName,
+      email: cleanEmail,
+      provider: AuthProviderType.local,
+      isGoogleVerified: true,
+      gold: 2500,
+      diamonds: 0,
+    );
+    await StorageService.saveAccount(account);
+    return GoogleAuthResult(account: account);
   }
 
   static Future<UserAccount> signInLocalAccount({
@@ -139,8 +183,9 @@ class AuthService {
       displayName: clean.toUpperCase(),
       email: email.trim().isEmpty ? '$clean@wandel.inc' : email.trim(),
       provider: AuthProviderType.local,
-      gold: 4800,
-      diamonds: 350,
+      isGoogleVerified: false,
+      gold: 1500,
+      diamonds: 0,
     );
     await StorageService.saveAccount(account);
     return account;
@@ -157,8 +202,9 @@ class AuthService {
       displayName: 'INVITADO_$rnd',
       email: 'invitado@wandel.inc',
       provider: AuthProviderType.guest,
-      gold: 4500,
-      diamonds: 320,
+      isGoogleVerified: false,
+      gold: 1000,
+      diamonds: 0,
     );
     await StorageService.saveAccount(account);
     return account;

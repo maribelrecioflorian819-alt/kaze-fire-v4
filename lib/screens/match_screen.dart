@@ -1698,16 +1698,45 @@ class _MatchWorldPainter extends CustomPainter {
     final def = mapData.def;
     final s = def.worldSize;
 
-    // Ground base
-    canvas.drawRect(Offset.zero & size, Paint()..color = def.groundColor);
+    // 3D Sky / Horizon backdrop
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF0B1021),
+            def.groundColor,
+          ],
+        ).createShader(Offset.zero & size),
+    );
 
     canvas.save();
+    // Apply 3D perspective tilt centered on the player/viewport
+    final cx = size.width * 0.5;
+    final cy = size.height * 0.55;
+    final m3d = Matrix4.identity()
+      ..translate(cx, cy)
+      ..setEntry(3, 2, 0.0011)
+      ..rotateX(-0.44)
+      ..scale(1.12, 1.12)
+      ..translate(-cx, -cy);
+    canvas.transform(m3d.storage);
     canvas.translate(-camOffset.dx, -camOffset.dy);
 
-    // Subtle terrain checker tiles for rich sense of speed & movement
+    // Viewport culling bounds for high performance
+    final minX = (camOffset.dx - 320).clamp(0.0, s);
+    final maxX = (camOffset.dx + size.width + 320).clamp(0.0, s);
+    final minY = (camOffset.dy - 320).clamp(0.0, s);
+    final maxY = (camOffset.dy + size.height + 420).clamp(0.0, s);
+
+    // Subtle terrain checker tiles (culled to visible viewport)
     final tilePaint = Paint()..color = def.groundAltColor;
-    for (double x = 0; x < s; x += 240) {
-      for (double y = 0; y < s; y += 240) {
+    final startTileX = (minX ~/ 240) * 240.0;
+    final startTileY = (minY ~/ 240) * 240.0;
+    for (double x = startTileX; x < maxX; x += 240) {
+      for (double y = startTileY; y < maxY; y += 240) {
         if (((x ~/ 240) + (y ~/ 240)).isEven) {
           canvas.drawRect(Rect.fromLTWH(x, y, 240, 240), tilePaint);
         }

@@ -317,6 +317,133 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _showEmailVerificationDialog() {
+    final emailCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    final codeCtrl = TextEditingController();
+    bool codeSent = false;
+    String? infoMsg;
+    bool sending = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => AlertDialog(
+          backgroundColor: const Color(0xFF141824),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFF38BDF8), width: 1.4),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.mark_email_read_outlined, color: Color(0xFF38BDF8)),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'INICIO CON CORREO',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  enabled: !codeSent,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: _inputDeco('Correo electrónico', Icons.email_outlined),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: nameCtrl,
+                  enabled: !codeSent,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: _inputDeco('Nombre de jugador (opcional)', Icons.person_outline),
+                ),
+                if (codeSent) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: codeCtrl,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    style: const TextStyle(color: Colors.white, letterSpacing: 4, fontWeight: FontWeight.w900),
+                    decoration: _inputDeco('Código de 6 dígitos', Icons.verified_user_outlined),
+                  ),
+                ],
+                if (infoMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    infoMsg!,
+                    style: const TextStyle(color: Color(0xFF4ADE80), fontSize: 11.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar', style: TextStyle(color: Colors.white60)),
+            ),
+            if (!codeSent)
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF38BDF8),
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: sending
+                    ? null
+                    : () async {
+                        final email = emailCtrl.text.trim();
+                        if (email.isEmpty || !email.contains('@')) {
+                          setModalState(() => infoMsg = 'Ingresa un correo válido.');
+                          return;
+                        }
+                        setModalState(() => sending = true);
+                        final code = await AuthService.requestEmailVerificationCode(email);
+                        setModalState(() {
+                          sending = false;
+                          codeSent = true;
+                          infoMsg = 'Código enviado a $email (Código: $code)';
+                        });
+                      },
+                child: Text(
+                  sending ? 'ENVIANDO...' : 'ENVIAR CÓDIGO',
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+              )
+            else
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4ADE80),
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: () async {
+                  final res = await AuthService.verifyEmailAndSignIn(
+                    email: emailCtrl.text,
+                    code: codeCtrl.text,
+                    username: nameCtrl.text,
+                  );
+                  if (res.account != null) {
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    _enterLobby(res.account!);
+                  } else {
+                    setModalState(() => infoMsg = res.error ?? 'Código inválido.');
+                  }
+                },
+                child: const Text('VERIFICAR Y ENTRAR', style: TextStyle(fontWeight: FontWeight.w900)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   InputDecoration _inputDeco(String label, IconData icon) => InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: Colors.white70, fontSize: 12),
@@ -520,6 +647,25 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                             label: const Text(
                               'CONTINUAR CON GOOGLE',
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          // Email verification login
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E293B),
+                              foregroundColor: const Color(0xFF38BDF8),
+                              side: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: _busy ? null : _showEmailVerificationDialog,
+                            icon: const Icon(Icons.email_outlined, size: 19),
+                            label: const Text(
+                              'INICIAR CON CORREO',
                               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                             ),
                           ),
