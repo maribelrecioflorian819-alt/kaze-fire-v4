@@ -670,24 +670,6 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          // Local Wandel account
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFF3B5C),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _busy ? null : _showLocalLoginDialog,
-                            icon: const Icon(Icons.person_add_alt_1, size: 19),
-                            label: const Text(
-                              'CUENTA WANDEL INC',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
                           // Guest button
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
@@ -710,25 +692,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          GestureDetector(
-                            onTap: _showOAuthConfigDialog,
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.settings, color: Colors.white54, size: 14),
-                                SizedBox(width: 5),
-                                Text(
-                                  'Configurar Google Client ID / Servidor',
-                                  style: TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 10.5,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          const SizedBox(height: 6),
                         ],
                       ),
                     ),

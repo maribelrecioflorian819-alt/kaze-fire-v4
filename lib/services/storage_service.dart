@@ -136,7 +136,7 @@ class StorageService {
   }
 
   static const String defaultGoogleClientId =
-      '980079325772-b7omoi3f4j01ms23o82hi6ki017jng3s.apps.googleusercontent.com';
+      '850669154584-o7loekhpafmlves47v6o2fi824f24qfk.apps.googleusercontent.com';
 
   static Future<String> loadGoogleClientId() async {
     final prefs = await SharedPreferences.getInstance();
