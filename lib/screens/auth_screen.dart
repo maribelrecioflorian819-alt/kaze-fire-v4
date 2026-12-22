@@ -409,7 +409,6 @@ class _AuthScreenState extends State<AuthScreen> {
                         setModalState(() {
                           sending = false;
                           codeSent = true;
-                          generatedCode = code;
                           codeCtrl.text = code;
                           infoMsg = 'Código de verificación generado para $email: $code';
                         });
