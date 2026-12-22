@@ -1019,6 +1019,23 @@ class GameCatalog {
     ),
   ];
 
+  static const List<Map<String, String>> emotes = [
+    {'id': 'booyah_dance', 'name': 'Baile Booyah', 'rarity': 'ÉPICO', 'icon': '🔥'},
+    {'id': 'xmas_santa', 'name': 'Risa de Santa', 'rarity': 'NAVIDAD', 'icon': '🎅'},
+    {'id': 'xmas_snow', 'name': 'Baile Nevado', 'rarity': 'NAVIDAD', 'icon': '❄️'},
+    {'id': 'samurai_bow', 'name': 'Corte Samurái', 'rarity': 'EVO', 'icon': '⚔️'},
+    {'id': 'kaze_throne', 'name': 'Trono Invernal', 'rarity': 'MÍTICO', 'icon': '👑'},
+    {'id': 'gg_salute', 'name': 'Saludo Kaze', 'rarity': 'RARO', 'icon': '🫡'},
+  ];
+
+  static const List<Map<String, dynamic>> christmasEventDays = [
+    {'day': 1, 'title': 'Día 1: Bienvenida Invernal', 'reward': '1,000 Oro + Emote Saludo Kaze', 'gold': 1000},
+    {'day': 2, 'title': 'Día 2: Espíritu de Santa', 'reward': 'Emote Risa de Santa 🎅', 'gold': 500},
+    {'day': 3, 'title': 'Día 3: Tormenta de Nieve', 'reward': '1,500 Oro + Emote Baile Nevado ❄️', 'gold': 1500},
+    {'day': 4, 'title': 'Día 4: Arsenal Festivo', 'reward': '2,000 Oro + Caja de Armas Evo', 'gold': 2000},
+    {'day': 5, 'title': 'Día 5: Gran Premio Navidad', 'reward': 'Emote Trono Invernal 👑 + 3,000 Oro', 'gold': 3000},
+  ];
+
   static const List<MapDef> maps = [
     MapDef(
       id: 'isla_sakura',
