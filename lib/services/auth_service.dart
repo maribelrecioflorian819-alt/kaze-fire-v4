@@ -87,7 +87,8 @@ class AuthService {
       debugPrint('GoogleSignInException: ${e.code} ${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled) {
         return const GoogleAuthResult(
-          error: 'Inicio de sesión con Google cancelado.',
+          needsOAuthSetup: true,
+          error: 'Inicio de sesión con Google cancelado o sin SHA-1 vinculado.',
         );
       }
       return GoogleAuthResult(
