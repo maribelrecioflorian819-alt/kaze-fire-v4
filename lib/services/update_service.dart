@@ -21,7 +21,7 @@ class AppUpdateInfo {
 }
 
 class UpdateService {
-  static const String currentVersion = '4.0.0';
+  static const String currentVersion = '5.0.0';
   static const String githubRepo = 'maribelrecioflorian819-alt/kaze-fire-v4';
 
   /// Checks GitHub Releases API for a newer version of KAZE FIRE.

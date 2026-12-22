@@ -652,48 +652,6 @@ class _AuthScreenState extends State<AuthScreen> {
                               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          // Email verification login
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1E293B),
-                              foregroundColor: const Color(0xFF38BDF8),
-                              side: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _busy ? null : _showEmailVerificationDialog,
-                            icon: const Icon(Icons.email_outlined, size: 19),
-                            label: const Text(
-                              'INICIAR CON CORREO',
-                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          // Guest button
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-                              padding: const EdgeInsets.symmetric(vertical: 11),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _busy
-                                ? null
-                                : () async {
-                                    final acc = await AuthService.signInGuest();
-                                    _enterLobby(acc);
-                                  },
-                            icon: const Icon(Icons.flash_on, color: Color(0xFFFFD166), size: 18),
-                            label: const Text(
-                              'JUGAR COMO INVITADO',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-                            ),
-                          ),
                           const SizedBox(height: 6),
                         ],
                       ),
