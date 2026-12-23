@@ -1,7 +1,7 @@
 name: kaze_fire
 description: "KAZE FIRE v3.0.0 by Wandel Inc - Anime Battle Royale Multijugador con Google OAuth"
 publish_to: 'none'
-version: 5.0.0+5
+version: 6.0.0+6
 
 environment:
   sdk: ^3.14.0
