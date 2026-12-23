@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAZE FIRE v6.0.0 — Admin Panel Web</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #070910; color: #f8fafc; min-height: 100vh; padding: 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid #1e293b; margin-bottom: 24px; }
+    h1 { font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #ff3b5c; }
+    .badge { background: #0ea5e9; color: #000; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; }
+    .card h2 { font-size: 16px; margin-bottom: 12px; color: #38bdf8; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; margin-top: 10px; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; }
+    button { margin-top: 14px; width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; background: #ff3b5c; color: #fff; transition: 0.2s; }
+    button:hover { background: #e11d48; }
+    .btn-blue { background: #0ea5e9; color: #000; }
+    .btn-blue:hover { background: #38bdf8; }
+    .status { font-size: 12px; margin-top: 10px; color: #4ade80; min-height: 18px; }
+    .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1e293b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>KAZE FIRE — ADMIN PANEL WEB</h1>
+        <p style="color:#94a3b8;font-size:12px;">Control remoto del servidor Rust, correo del juego y actualizaciones</p>
+      </div>
+      <span class="badge">v6.0.0 LIVE</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>📡 Servidor Multijugador (Rust)</h2>
+        <div class="stat-row"><span>Estado</span><strong id="wsStatus" style="color:#facc15;">Desconectado</strong></div>
+        <div class="stat-row"><span>Versión Requerida</span><strong>v6.0.0</strong></div>
+        <div class="stat-row"><span>Evento Activo</span><strong>Navidad (5 Días) 🎄</strong></div>
+        <label>URL WebSocket del Servidor</label>
+        <input id="wsUrl" value="ws://localhost:8080" />
+        <button class="btn-blue" onclick="connectWS()">CONECTAR AL SERVIDOR</button>
+      </div>
+
+      <div class="card">
+        <h2>✉️ Enviar Correo al Juego</h2>
+        <label>Destinatario (UID o "TODOS")</label>
+        <input id="mailTo" value="TODOS" />
+        <label>Asunto</label>
+        <input id="mailSubject" placeholder="Ej: Recompensa de Navidad 🎁" />
+        <label>Mensaje</label>
+        <textarea id="mailBody" rows="3" placeholder="Escribe el mensaje para los jugadores..."></textarea>
+        <button onclick="sendMail()">ENVIAR CORREO</button>
+        <div class="status" id="mailStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>🚀 Control de Actualización</h2>
+        <label>Última Versión Obligatoria</label>
+        <input id="forceVer" value="6.0.0" />
+        <label>Notas de la Versión</label>
+        <textarea id="verNotes" rows="3">Partidas 3D, Multijugador Rust, Armas Evo y Evento de Navidad.</textarea>
+        <button class="btn-blue" onclick="publishUpdate()">GUARDAR CONFIGURACIÓN</button>
+        <div class="status" id="verStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    function connectWS() {
+      const url = document.getElementById('wsUrl').value.trim();
+      const status = document.getElementById('wsStatus');
+      try {
+        ws = new WebSocket(url);
+        ws.onopen = () => { status.textContent = 'Conectado ✅'; status.style.color = '#4ade80'; };
+        ws.onerror = () => { status.textContent = 'Error de conexión ❌'; status.style.color = '#f87171'; };
+        ws.onclose = () => { status.textContent = 'Desconectado'; status.style.color = '#facc15'; };
+      } catch (e) {
+        status.textContent = 'URL inválida';
+      }
+    }
+    function sendMail() {
+      const to = document.getElementById('mailTo').value;
+      const subject = document.getElementById('mailSubject').value || 'Aviso de KAZE FIRE';
+      const body = document.getElementById('mailBody').value;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'admin_mail', to, subject, body }));
+      }
+      document.getElementById('mailStatus').textContent = `Correo enviado a ${to}: "${subject}"`;
+    }
+    function publishUpdate() {
+      const ver = document.getElementById('forceVer').value;
+      document.getElementById('verStatus').textContent = `Versión obligatoria fijada en v${ver}`;
+    }
+  </script>
+</body>
+</html>

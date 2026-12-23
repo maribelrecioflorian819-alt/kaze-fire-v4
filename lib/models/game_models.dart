@@ -1036,6 +1036,23 @@ class GameCatalog {
     {'day': 5, 'title': 'Día 5: Gran Premio Navidad', 'reward': 'Emote Trono Invernal 👑 + 3,000 Oro', 'gold': 3000},
   ];
 
+  static const List<Map<String, String>> inboxMails = [
+    {
+      'id': 'mail_v6',
+      'sender': 'SISTEMA KAZE FIRE',
+      'subject': '¡Bienvenido a KAZE FIRE v6.0.0!',
+      'body': 'Disfruta las partidas 3D, el nuevo servidor multijugador en Rust y las Armas Evo.',
+      'date': 'Hoy',
+    },
+    {
+      'id': 'mail_xmas',
+      'sender': 'EVENTOS',
+      'subject': 'Evento de Navidad (5 Días) 🎄',
+      'body': 'Inicia sesión cada día para reclamar Emotes exclusivos y Oro gratis.',
+      'date': 'Hoy',
+    },
+  ];
+
   static const List<MapDef> maps = [
     MapDef(
       id: 'isla_sakura',
