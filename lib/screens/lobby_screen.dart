@@ -581,6 +581,74 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: const Icon(Icons.settings, color: Colors.white, size: 18),
           ),
         ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: () => showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF141824),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: const BorderSide(color: Color(0xFF38BDF8), width: 1.4),
+              ),
+              title: const Row(
+                children: [
+                  Icon(Icons.mail_outline, color: Color(0xFF38BDF8)),
+                  SizedBox(width: 8),
+                  Text('CORREO DEL JUEGO', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+                ],
+              ),
+              content: SizedBox(
+                width: 340,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: GameCatalog.inboxMails
+                      .map((m) => Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.white12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(m['sender'] ?? '', style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                                    Text(m['date'] ?? '', style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(m['subject'] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                const SizedBox(height: 4),
+                                Text(m['body'] ?? '', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                              ],
+                            ),
+                          ))
+                      .toList(),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cerrar', style: TextStyle(color: Colors.white70)),
+                ),
+              ],
+            ),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0E1322).withValues(alpha: 0.86),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.5)),
+            ),
+            child: const Icon(Icons.mail_outline, color: Color(0xFF38BDF8), size: 18),
+          ),
+        ),
       ],
     );
   }
