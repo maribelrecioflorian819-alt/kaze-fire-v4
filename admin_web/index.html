@@ -51,6 +51,17 @@
         <input id="mailTo" value="TODOS" />
         <label>Asunto</label>
         <input id="mailSubject" placeholder="Ej: Recompensa de Navidad 🎁" />
+        <label>Regalo adjunto</label>
+        <select id="mailGift">
+          <option value="none">Sin regalo (solo mensaje)</option>
+          <option value="gold_1000">1,000 Oro</option>
+          <option value="gold_5000">5,000 Oro</option>
+          <option value="evo_ak47">AK-47 [EVO] Dragón Flama Azul</option>
+          <option value="evo_mp40">MP40 [EVO] Cobra Depredadora</option>
+          <option value="emote_xmas">Emote Risa de Santa 🎅</option>
+          <option value="emote_throne">Emote Trono Invernal 👑</option>
+          <option value="hero_ryuken">Personaje RYUKEN</option>
+        </select>
         <label>Mensaje</label>
         <textarea id="mailBody" rows="3" placeholder="Escribe el mensaje para los jugadores..."></textarea>
         <button onclick="sendMail()">ENVIAR CORREO</button>
@@ -86,11 +97,12 @@
     function sendMail() {
       const to = document.getElementById('mailTo').value;
       const subject = document.getElementById('mailSubject').value || 'Aviso de KAZE FIRE';
+      const gift = document.getElementById('mailGift').value;
       const body = document.getElementById('mailBody').value;
       if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'admin_mail', to, subject, body }));
+        ws.send(JSON.stringify({ type: 'admin_mail', to, subject, gift, body }));
       }
-      document.getElementById('mailStatus').textContent = `Correo enviado a ${to}: "${subject}"`;
+      document.getElementById('mailStatus').textContent = `Correo enviado a ${to}: "${subject}" (Regalo: ${gift})`;
     }
     function publishUpdate() {
       const ver = document.getElementById('forceVer').value;

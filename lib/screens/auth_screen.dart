@@ -786,6 +786,24 @@ class _AuthScreenState extends State<AuthScreen> {
                               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                             ),
                           ),
+                          const SizedBox(height: 10),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E293B),
+                              foregroundColor: const Color(0xFF38BDF8),
+                              side: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: _busy ? null : _showEmailVerificationDialog,
+                            icon: const Icon(Icons.email_outlined, size: 19),
+                            label: const Text(
+                              'INICIAR CON CORREO',
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                            ),
+                          ),
                           const SizedBox(height: 6),
                         ],
                       ),
