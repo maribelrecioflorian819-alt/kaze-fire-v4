@@ -445,6 +445,124 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _showUsernamePasswordDialog() {
+    final userCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    bool isRegister = false;
+    String? errorMsg;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => AlertDialog(
+          backgroundColor: const Color(0xFF141824),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFFF3B5C), width: 1.4),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.person_outline, color: Color(0xFFFF3B5C)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isRegister ? 'CREAR CUENTA' : 'INICIAR SESIÓN',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChoiceChip(
+                        label: const Center(child: Text('Iniciar Sesión')),
+                        selected: !isRegister,
+                        onSelected: (_) => setModalState(() {
+                          isRegister = false;
+                          errorMsg = null;
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ChoiceChip(
+                        label: const Center(child: Text('Registrarse')),
+                        selected: isRegister,
+                        onSelected: (_) => setModalState(() {
+                          isRegister = true;
+                          errorMsg = null;
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: userCtrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: _inputDeco('Nombre de usuario', Icons.badge_outlined),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: true,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: _inputDeco('Contraseña', Icons.lock_outline),
+                ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorMsg!,
+                    style: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 11.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar', style: TextStyle(color: Colors.white60)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF3B5C),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
+                final res = isRegister
+                    ? await AuthService.registerWithUsernamePassword(
+                        username: userCtrl.text,
+                        password: passCtrl.text,
+                      )
+                    : await AuthService.signInWithUsernamePassword(
+                        username: userCtrl.text,
+                        password: passCtrl.text,
+                      );
+                if (res.account != null) {
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  _enterLobby(res.account!);
+                } else {
+                  setModalState(() => errorMsg = res.error);
+                }
+              },
+              child: Text(
+                isRegister ? 'REGISTRARSE' : 'ENTRAR',
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   InputDecoration _inputDeco(String label, IconData icon) => InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: Colors.white70, fontSize: 12),
@@ -648,6 +766,23 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                             label: const Text(
                               'CONTINUAR CON GOOGLE',
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFF3B5C),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: _busy ? null : _showUsernamePasswordDialog,
+                            icon: const Icon(Icons.person_outline, size: 19),
+                            label: const Text(
+                              'USUARIO Y CONTRASEÑA',
                               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                             ),
                           ),

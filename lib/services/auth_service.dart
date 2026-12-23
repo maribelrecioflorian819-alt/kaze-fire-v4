@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_models.dart';
 import 'storage_service.dart';
 
@@ -209,6 +210,83 @@ class AuthService {
     );
     await StorageService.saveAccount(account);
     return account;
+  }
+
+  static const String _kUsersDbKey = 'kaze_fire_users_db_v1';
+
+  static String _hashPassword(String password) {
+    return sha256.convert(utf8.encode('kf_salt:$password')).toString();
+  }
+
+  /// Registers a new account with username and password.
+  static Future<GoogleAuthResult> registerWithUsernamePassword({
+    required String username,
+    required String password,
+  }) async {
+    final cleanUser = username.trim().toUpperCase().replaceAll(' ', '_');
+    if (cleanUser.length < 3) {
+      return const GoogleAuthResult(error: 'El usuario debe tener al menos 3 caracteres.');
+    }
+    if (password.length < 4) {
+      return const GoogleAuthResult(error: 'La contraseña debe tener al menos 4 caracteres.');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kUsersDbKey);
+    final Map<String, dynamic> db =
+        raw != null ? (jsonDecode(raw) as Map<String, dynamic>) : {};
+    if (db.containsKey(cleanUser)) {
+      return const GoogleAuthResult(error: 'Ese nombre de usuario ya está registrado.');
+    }
+    db[cleanUser] = _hashPassword(password);
+    await prefs.setString(_kUsersDbKey, jsonEncode(db));
+
+    final account = UserAccount(
+      uid: generateUid('user:$cleanUser'),
+      displayName: cleanUser,
+      email: '${cleanUser.toLowerCase()}@kazefire.local',
+      provider: AuthProviderType.local,
+      isGoogleVerified: false,
+      gold: 1500,
+      diamonds: 0,
+    );
+    await StorageService.saveAccount(account);
+    return GoogleAuthResult(account: account);
+  }
+
+  /// Signs in an existing account with username and password.
+  static Future<GoogleAuthResult> signInWithUsernamePassword({
+    required String username,
+    required String password,
+  }) async {
+    final cleanUser = username.trim().toUpperCase().replaceAll(' ', '_');
+    if (cleanUser.isEmpty || password.isEmpty) {
+      return const GoogleAuthResult(error: 'Ingresa tu usuario y contraseña.');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kUsersDbKey);
+    final Map<String, dynamic> db =
+        raw != null ? (jsonDecode(raw) as Map<String, dynamic>) : {};
+    final expectedHash = db[cleanUser] as String?;
+    if (expectedHash == null) {
+      return const GoogleAuthResult(error: 'Usuario no encontrado. Regístrate primero.');
+    }
+    if (expectedHash != _hashPassword(password)) {
+      return const GoogleAuthResult(error: 'Contraseña incorrecta.');
+    }
+    final existing = await StorageService.loadAccount();
+    final account = (existing != null && existing.displayName == cleanUser)
+        ? existing
+        : UserAccount(
+            uid: generateUid('user:$cleanUser'),
+            displayName: cleanUser,
+            email: '${cleanUser.toLowerCase()}@kazefire.local',
+            provider: AuthProviderType.local,
+            isGoogleVerified: false,
+            gold: 1500,
+            diamonds: 0,
+          );
+    await StorageService.saveAccount(account);
+    return GoogleAuthResult(account: account);
   }
 
   static Future<void> signOut() async {
