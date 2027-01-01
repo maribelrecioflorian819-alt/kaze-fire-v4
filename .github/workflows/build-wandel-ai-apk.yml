@@ -6,7 +6,7 @@ on:
       release_tag:
         description: New release tag
         required: true
-        default: wandel-ai-android-v1.0.0
+        default: wandel-ai-android-v1.0.1
         type: string
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^wandel-ai-android-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Use a tag like wandel-ai-android-v1.0.0."
+            echo "Use a tag like wandel-ai-android-v1.0.1."
             exit 1
           fi
       - name: Build release APK
@@ -45,7 +45,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$apk" \
               --title "WANDEL AI Android $RELEASE_TAG" \
-              --notes "WANDEL AI Android webview. Configure the HTTPS WANDEL AI server URL after installation."
+              --notes "WANDEL AI Android WebView. Enter the public HTTPS URL of your deployed WANDEL AI app after installation; MCP is optional."
           fi
       - uses: actions/upload-artifact@v4
         with:

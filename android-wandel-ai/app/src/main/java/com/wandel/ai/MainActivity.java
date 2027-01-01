@@ -48,7 +48,7 @@ public final class MainActivity extends Activity {
         toolbar.addView(title, new LinearLayout.LayoutParams(0, dp(40), 1));
 
         Button serverButton = new Button(this);
-        serverButton.setText("Servidor");
+        serverButton.setText("URL WANDEL");
         serverButton.setTextSize(12);
         serverButton.setOnClickListener(view -> showServerDialog());
         toolbar.addView(serverButton);
@@ -88,12 +88,12 @@ public final class MainActivity extends Activity {
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        input.setHint("https://tu-wandel-ai.example.com");
+        input.setHint("https://tu-app-wandel.vercel.app");
         input.setText(getPreferences().getString(SERVER_URL, ""));
 
         new AlertDialog.Builder(this)
                 .setTitle("Conectar con WANDEL AI")
-                .setMessage("Introduce la dirección HTTPS de la aplicación WANDEL AI. El servidor MCP se configura dentro de la aplicación.")
+                .setMessage("Pega la URL HTTPS pública de tu aplicación WANDEL AI desplegada (por ejemplo, https://tu-app-wandel.vercel.app). No uses aquí la URL de Supabase ni la de un servidor MCP. MCP es opcional y se configura dentro de WANDEL AI.")
                 .setView(input)
                 .setNegativeButton("Cancelar", (dialog, which) -> {
                     if (webView.getUrl() == null) finish();
@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("Conectar", (dialog, which) -> {
                     String url = input.getText().toString().trim();
                     if (!isValidServerUrl(url)) {
-                        Toast.makeText(this, "Usa una URL HTTPS válida, sin credenciales ni parámetros.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Introduce la URL HTTPS pública de WANDEL AI, no una URL de MCP o Supabase.", Toast.LENGTH_LONG).show();
                         webView.post(this::showServerDialog);
                         return;
                     }

@@ -541,10 +541,10 @@ export default function Home() {
         setApiState(configuredModels.length && signedInUser ? "connected" : "unavailable");
         setApiNotice(
           !configuredModels.length
-            ? "No hay modelos reales configurados. Añade una clave de proveedor en el servidor y WANDEL_AI_MODELS."
+            ? "No hay modelos reales configurados. Añade una clave de proveedor y WANDEL_AI_MODELS en el servidor. MCP no es necesario para chatear."
             : signedInUser
               ? ""
-              : "Inicia sesión para sincronizar chats y usar modelos. Configura Supabase para habilitar cuentas.",
+              : "Inicia sesión para usar los modelos y sincronizar chats. MCP es opcional; configura Supabase para habilitar cuentas.",
         );
       } catch (error) {
         if (!active) return;
@@ -755,7 +755,7 @@ export default function Home() {
   ) => {
     if (!userContent.trim() && !attachment) return;
     if (!model && tool !== "image") {
-      setApiNotice("Configura al menos un proveedor real de IA para enviar mensajes.");
+      setApiNotice("Para conversar necesitas un proveedor real de IA configurado. MCP es opcional y no sustituye al modelo.");
       return;
     }
     let activeConversationId = conversationId;
@@ -994,7 +994,7 @@ export default function Home() {
     const selectedTool = chosenSkill?.category === "photo" ? "image" : toolSelection;
     const selectedMcp = selectedTool === "image" ? null : selectedMcpTool;
     if (!model && selectedTool !== "image") {
-      setApiNotice("Configura al menos un proveedor real de IA para enviar mensajes.");
+      setApiNotice("Para conversar necesitas un proveedor real de IA configurado. MCP es opcional y no sustituye al modelo.");
       return;
     }
     if (selectedMcp) {
@@ -1690,7 +1690,7 @@ export default function Home() {
             </form>
             <div className="user-skill-list">{skills.length ? skills.map((skill) => <article className="user-skill-card" key={skill.id}><div><strong>{skill.name}</strong><small>{skill.description || `${skill.category} skill`}</small></div><button onClick={() => { setSelectedSkillId(skill.id); setSettingsOpen(false); if (skill.category === "app") switchMode("code"); if (skill.category === "photo") setToolSelection("image"); }}>Use</button><button onClick={() => editSkill(skill)}>Edit</button><button className="delete-skill" onClick={() => void deleteSkill(skill)}>Delete</button></article>) : <p className="empty-skills">No skills yet. Add one above to save your workflow.</p>}</div>
           </div> : settingsTab === "mcp" ? <div className="mcp-content">
-            <p className="skills-intro">Conecta servidores MCP remotos por HTTPS para usar herramientas de vídeo, Roblox u otros servicios. Las herramientas solo se ejecutan cuando pulsas su botón o envías un mensaje con la herramienta seleccionada; verifica los argumentos antes de enviarlos. No se admiten servidores locales por stdio.</p>
+            <p className="skills-intro"><strong>MCP es opcional:</strong> no necesitas conectar ningún servidor para abrir el chat o hablar con la IA. Úsalo solo para herramientas externas de vídeo, Roblox u otros servicios. Las herramientas solo se ejecutan cuando pulsas su botón o envías un mensaje con la herramienta seleccionada; verifica los argumentos antes de enviarlos. Solo se admiten servidores remotos por HTTPS, no stdio local.</p>
             <form className="mcp-add-form" onSubmit={addMcpServer}>
               <label>Nombre<input value={mcpDraft.name} maxLength={80} required onChange={(event) => setMcpDraft((draft) => ({ ...draft, name: event.target.value }))} placeholder="Roblox Studio MCP" /></label>
               <label>URL HTTPS del servidor<input value={mcpDraft.serverUrl} type="url" maxLength={2048} required onChange={(event) => setMcpDraft((draft) => ({ ...draft, serverUrl: event.target.value }))} placeholder="https://mcp.example.com/mcp" /></label>
