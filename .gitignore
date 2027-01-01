@@ -55,3 +55,16 @@ android/key.properties
 # Node dependencies
 node_modules/
 server/node_modules/
+
+# WANDEL AI
+wandel-ai/node_modules/
+wandel-ai/.next/
+wandel-ai/*.tsbuildinfo
+wandel-ai/.env
+wandel-ai/.env.local
+wandel-ai/.env.*.local
+
+# WANDEL AI Android wrapper
+android-wandel-ai/.gradle/
+android-wandel-ai/build/
+android-wandel-ai/app/build/
