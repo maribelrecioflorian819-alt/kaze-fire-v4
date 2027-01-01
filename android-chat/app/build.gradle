@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.wandel.chat'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.wandel.chat'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+tasks.register('syncWebApp', Copy) {
+    from '../../web'
+    into 'src/main/assets/site'
+}
+
+tasks.named('preBuild').configure {
+    dependsOn tasks.named('syncWebApp')
+}

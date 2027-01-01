@@ -1,0 +1,40 @@
+name: Build Wandel Chat APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-chat/**"
+      - "web/**"
+      - ".github/workflows/build-wandel-chat-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build release APK
+        run: gradle --no-daemon --project-dir android-chat assembleRelease
+      - name: Publish APK to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-chat/app/build/outputs/apk/release/app-release.apk /tmp/wandel-chat-v1.0.0.apk
+          gh release upload v1.0.0 /tmp/wandel-chat-v1.0.0.apk --clobber
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wandel-chat-android-apk
+          path: android-chat/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
