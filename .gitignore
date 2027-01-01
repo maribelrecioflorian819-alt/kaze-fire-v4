@@ -51,3 +51,7 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Node dependencies
+node_modules/
+server/node_modules/

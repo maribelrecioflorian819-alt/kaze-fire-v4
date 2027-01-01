@@ -63,6 +63,7 @@ wss.on('connection', (ws) => {
       data.type === 'bullet_fired' ||
       data.type === 'ice_wall' ||
       data.type === 'chat' ||
+      data.type === 'discord_message' ||
       data.type === 'start_match'
     ) {
       broadcast(currentRoom, data, data.type === 'chat' ? null : ws);

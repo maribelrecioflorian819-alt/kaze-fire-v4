@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#5865f2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Wandel Chat</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="serverRail">
+      <button class="server home active" data-view="home" title="Inicio" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v10h6v-7h6v7h6V10z"/></svg></button>
+      <div class="railDivider"></div>
+      <button class="server" data-server="wander" title="Wanderlands" aria-label="Wanderlands"><span>WL</span></button>
+      <button class="server" data-server="gaming" title="Gaming Hub" aria-label="Gaming Hub"><span>GH</span></button>
+      <button class="server" data-server="anime" title="Anime Core" aria-label="Anime Core"><span>AC</span></button>
+      <button class="server add" id="addServer" title="Añadir servidor" aria-label="Añadir servidor">+</button>
+      <button class="server add" id="exploreServer" title="Explorar" aria-label="Explorar">⌖</button>
+    </aside>
+
+    <aside id="channelPane">
+      <header id="serverHeader"><strong>Mensajes</strong><button id="serverMenu">⌄</button></header>
+      <nav id="channels"></nav>
+      <section id="voiceSection"></section>
+      <footer id="accountBar">
+        <button class="avatar status online" id="profileAvatar" title="Estado y cuentas">MR<span></span></button>
+        <div><strong>maribel</strong><small>En línea</small></div>
+        <button class="iconBtn" id="muteBtn" title="Silenciar">◉</button>
+        <button class="iconBtn" id="deafenBtn" title="Escuchar">♫</button>
+        <button class="iconBtn" id="settingsBtn" title="Ajustes">⚙</button>
+      </footer>
+    </aside>
+
+    <main id="chatPane">
+      <header id="chatHeader">
+        <button id="mobileMenu">☰</button>
+        <span id="channelIcon">#</span>
+        <strong id="channelTitle">bienvenido</strong>
+        <span id="channelTopic">Comienza aquí</span>
+        <div class="headerActions">
+          <button id="threadToggle" title="Hilos">≡</button>
+          <button id="bellToggle" title="Notificaciones">♧</button>
+          <button id="pinToggle" title="Mensajes fijados">▣</button>
+          <button id="memberToggle" title="Lista de miembros">♟</button>
+          <div class="search"><input id="searchInput" placeholder="Buscar"><span>⌕</span></div>
+        </div>
+      </header>
+      <div id="messageArea">
+        <section id="messages"></section>
+      </div>
+      <footer id="composerWrap">
+        <div id="typing"></div>
+        <div id="attachmentPreview" class="hidden"></div>
+        <form id="composer">
+          <button type="button" id="addAttachment" title="Añadir archivo">+</button>
+          <input id="attachmentInput" type="file" multiple hidden>
+          <textarea id="messageInput" rows="1" placeholder="Enviar mensaje a #bienvenido"></textarea>
+          <div class="composerTools">
+            <button type="button" id="giftBtn" title="Envío de regalos">🎁</button>
+            <button type="button" id="gifBtn" title="GIF">GIF</button>
+            <button type="button" id="emojiBtn" title="Emoji">☺</button>
+          </div>
+        </form>
+      </footer>
+    </main>
+
+    <aside id="memberPane">
+      <h3>EN LÍNEA — <span id="onlineCount">4</span></h3>
+      <div id="onlineMembers"></div>
+      <h3>DESCONECTADOS — <span>3</span></h3>
+      <div id="offlineMembers"></div>
+    </aside>
+  </div>
+
+  <div id="modalBackdrop" class="hidden"></div>
+  <section id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <button class="modalClose" id="modalClose">×</button>
+    <div id="modalContent"></div>
+  </section>
+
+  <div id="toastStack"></div>
+  <div id="callOverlay" class="hidden">
+    <header><strong id="callTitle">Llamada</strong><span id="callTimer">00:00</span></header>
+    <div class="callGrid" id="callGrid"></div>
+    <footer>
+      <button id="callMute">🎙</button><button id="callVideo">▣</button>
+      <button id="callScreen">□</button><button id="callHangup">⌕</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
